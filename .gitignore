@@ -1,0 +1,19 @@
+# 编译产物
+*.exe
+*.o
+*.obj
+*.a
+*.dll
+*.so
+*.dylib
+*.bin
+
+# 临时文件
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+package-lock.json

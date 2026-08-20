@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>购物清单智能优化器 Pro</title>
+<link rel="stylesheet" href="src/css/main.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <div class="brand-icon">🛒</div>
+      <span class="brand-text">购物优化器 <span class="brand-pro">PRO</span></span>
+    </div>
+    <div class="navbar-nav">
+      <button class="nav-btn active" data-tab="optimizer">购物优化</button>
+      <button class="nav-btn" data-tab="products">商品大全</button>
+      <button class="nav-btn" data-tab="map">超市地图</button>
+      <button class="nav-btn" data-tab="discounts">优惠活动</button>
+    </div>
+    <div class="navbar-stats">
+      <span class="stat-chip">
+        <span class="stat-chip-dot green"></span>
+        28 件商品
+      </span>
+      <span class="stat-chip">
+        <span class="stat-chip-dot blue"></span>
+        10 项优惠
+      </span>
+    </div>
+  </nav>
+
+  <!-- 主内容区 -->
+  <main class="main-content">
+
+    <!-- ===== 购物优化 Tab ===== -->
+    <section class="tab-panel active" id="tab-optimizer">
+      <div class="grid-layout">
+
+        <!-- 左侧：购物车 -->
+        <div class="panel cart-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="panel-icon">📋</span>
+              <h2>我的购物清单</h2>
+            </div>
+            <span class="cart-count" id="cartCount">0 件</span>
+          </div>
+
+          <!-- 搜索框 -->
+          <div class="search-section">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="searchInput" placeholder="搜索商品名称或区域..." autocomplete="off">
+              <button class="search-clear" id="searchClear" style="display:none">×</button>
+            </div>
+            <div class="search-suggestions" id="searchSuggestions" style="display:none"></div>
+          </div>
+
+          <!-- 购物车列表 -->
+          <div class="cart-items" id="cartItems">
+            <div class="cart-empty" id="cartEmpty">
+              <div class="empty-icon">🛒</div>
+              <p>点击商品列表添加商品</p>
+              <small>或搜索商品名称快速添加</small>
+            </div>
+          </div>
+
+          <!-- 快捷添加 -->
+          <div class="quick-add">
+            <span class="quick-label">快速添加:</span>
+            <div class="quick-tags" id="quickTags"></div>
+          </div>
+
+          <div class="cart-actions">
+            <button class="btn btn-secondary" id="clearCart">清空清单</button>
+            <button class="btn btn-primary btn-lg" id="optimizeBtn" disabled>
+              <span class="btn-icon">⚡</span>
+              智能优化路线
+            </button>
+          </div>
+        </div>
+
+        <!-- 右侧：结果面板 -->
+        <div class="panel result-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="panel-icon">📊</span>
+              <h2>优化结果</h2>
+            </div>
+          </div>
+
+          <!-- 默认提示 -->
+          <div class="result-placeholder" id="resultPlaceholder">
+            <div class="placeholder-icon">🗺️</div>
+            <h3>智能规划你的购物路线</h3>
+            <p>添加商品后点击"智能优化路线"<br>我们将为你计算最短路径和最佳优惠方案</p>
+          </div>
+
+          <!-- 优化结果（动态生成） -->
+          <div id="resultContent" style="display:none">
+            <!-- 路线摘要卡片 -->
+            <div class="summary-cards">
+              <div class="summary-card">
+                <div class="summary-value" id="summaryDistance">--</div>
+                <div class="summary-label">步行距离</div>
+                <div class="summary-unit">米</div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-value" id="summaryStops">--</div>
+                <div class="summary-label">购物站点</div>
+                <div class="summary-unit">个</div>
+              </div>
+              <div class="summary-card highlight">
+                <div class="summary-value" id="summarySavings">--</div>
+                <div class="summary-label">节省金额</div>
+                <div class="summary-unit">元</div>
+              </div>
+              <div class="summary-card">
+                <div class="summary-value" id="summaryTotal">--</div>
+                <div class="summary-label">实付金额</div>
+                <div class="summary-unit">元</div>
+              </div>
+            </div>
+
+            <!-- 路线时间线 -->
+            <div class="section-title">
+              <span class="section-icon">🛤️</span>
+              <span>最优购物路线</span>
+            </div>
+            <div class="route-timeline" id="routeTimeline"></div>
+
+            <!-- 费用明细 -->
+            <div class="section-title">
+              <span class="section-icon">💰</span>
+              <span>费用明细</span>
+            </div>
+            <div class="cost-detail" id="costDetail"></div>
+
+            <!-- 节省进度条 -->
+            <div class="savings-bar-container" id="savingsBarContainer" style="display:none">
+              <div class="savings-bar-label">
+                <span>优惠力度</span>
+                <span id="savingsPercent">--</span>
+              </div>
+              <div class="savings-bar">
+                <div class="savings-bar-fill" id="savingsBarFill"></div>
+              </div>
+            </div>
+
+            <div class="result-actions">
+              <button class="btn btn-outline" id="resetBtn">重新规划</button>
+              <button class="btn btn-primary" id="exportBtn">导出方案</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 超市地图 -->
+      <div class="panel map-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-icon">🏪</span>
+            <h2>超市地图</h2>
+          </div>
+          <div class="map-controls">
+            <button class="map-btn" id="resetViewBtn" title="重置视图">⟲ 重置</button>
+            <button class="map-btn" id="highlightBtn" title="高亮路径">🔥 高亮路径</button>
+          </div>
+        </div>
+        <div class="map-wrapper">
+          <svg id="supermarketSvg" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="shadow">
+                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.15"/>
+              </filter>
+              <linearGradient id="pathGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+              </linearGradient>
+              <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                <polygon points="0 0, 10 3.5, 0 7" fill="#6366f1"/>
+              </marker>
+            </defs>
+            <!-- 地图内容将由 JS 动态渲染 -->
+          </svg>
+          <div class="map-legend">
+            <div class="legend-item"><div class="legend-dot entrance"></div>入口/出口</div>
+            <div class="legend-item"><div class="legend-dot aisle"></div>主通道</div>
+            <div class="legend-item"><div class="legend-dot shelf"></div>货架区</div>
+            <div class="legend-item"><div class="legend-dot checkout"></div>收银台</div>
+            <div class="legend-item"><div class="legend-dot route"></div>推荐路线</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 商品大全 Tab ===== -->
+    <section class="tab-panel" id="tab-products">
+      <div class="panel products-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-icon">🏷️</span>
+            <h2>全部商品</h2>
+          </div>
+          <input type="text" class="search-box" id="productSearch" placeholder="搜索商品...">
+        </div>
+        <div class="category-tabs" id="categoryTabs"></div>
+        <div class="products-grid" id="productsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===== 超市地图 Tab ===== -->
+    <section class="tab-panel" id="tab-map">
+      <div class="panel map-panel full-map">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-icon">🏪</span>
+            <h2>超市完整地图</h2>
+          </div>
+        </div>
+        <div class="map-wrapper">
+          <svg id="fullMapSvg" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <filter id="glow2">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+          </svg>
+          <div class="map-legend">
+            <div class="legend-item"><div class="legend-dot entrance"></div>入口/出口</div>
+            <div class="legend-item"><div class="legend-dot aisle"></div>主通道</div>
+            <div class="legend-item"><div class="legend-dot shelf"></div>货架区</div>
+            <div class="legend-item"><div class="legend-dot checkout"></div>收银台</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 优惠活动 Tab ===== -->
+    <section class="tab-panel" id="tab-discounts">
+      <div class="panel discounts-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-icon">🎉</span>
+            <h2>当前优惠活动</h2>
+          </div>
+        </div>
+        <div class="discount-cards" id="discountCards"></div>
+        <div class="discount-rules">
+          <h3>优惠规则说明</h3>
+          <ul>
+            <li><strong>折扣优惠：</strong>按指定折扣率计算最终价格，如8折即原价 × 0.8</li>
+            <li><strong>买二送一：</strong>每购买3件商品中免费1件，即总价 × (数量-向下取整(数量/3))</li>
+            <li><strong>满减优惠：</strong>单品优惠计算后，如总价满60元减10元，满100元减20元（只享受最高档）</li>
+            <li><strong>优惠叠加：</strong>单品优惠先计算，再以优惠后总价计算满减优惠</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast 通知 -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- 导出模态框 -->
+  <div class="modal-overlay" id="exportModal" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>导出购物方案</h3>
+        <button class="modal-close" id="closeModal">×</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="exportContent" readonly></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="copyBtn">复制内容</button>
+        <button class="btn btn-primary" id="downloadBtn">下载文件</button>
+      </div>
+    </div>
+  </div>
+
+<script src="src/js/data.js"></script>
+<script src="src/js/graph.js"></script>
+<script src="src/js/renderer.js"></script>
+<script src="src/js/main.js"></script>
+</body>
+</html>
